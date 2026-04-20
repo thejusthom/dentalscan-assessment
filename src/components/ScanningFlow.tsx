@@ -245,10 +245,43 @@ export default function ScanningFlow() {
                   <p className="mt-8 text-sm text-zinc-500 animate-pulse">Get ready...</p>
                 </div>
               ) : (
-                <div className="absolute bottom-6 left-0 right-0 p-4 text-center z-30 pointer-events-none">
+                <div className="absolute top-4 left-0 right-0 p-4 text-center z-30 pointer-events-none">
                   <p className="text-sm font-medium bg-black/60 inline-block px-4 py-2 rounded-full backdrop-blur-md">
                     {VIEWS[currentStep].instruction}
                   </p>
+                </div>
+              )}
+
+              {/* Capture button + thumbnails overlaid inside the camera frame */}
+              {!showInstruction && (
+                <div className="absolute bottom-0 left-0 right-0 z-30 flex flex-col items-center pb-4">
+                  <button
+                    onClick={handleCapture}
+                    className="w-16 h-16 rounded-full border-4 border-white flex items-center justify-center active:scale-90 transition-transform mb-3"
+                  >
+                    <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-lg">
+                      <Camera className="text-black" size={18} />
+                    </div>
+                  </button>
+
+                  <div className="flex gap-1.5">
+                    {VIEWS.map((v, i) => (
+                      <div
+                        key={v.label}
+                        className={`w-10 h-12 rounded border-2 shrink-0 ${
+                          i === currentStep ? "border-blue-500 bg-blue-500/10" : "border-zinc-700 overflow-hidden"
+                        }`}
+                      >
+                        {capturedImages[i] ? (
+                          <img src={capturedImages[i]} className="w-full h-full object-cover" alt={v.label} />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-[9px] text-zinc-500">
+                            {i + 1}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </>
@@ -263,42 +296,6 @@ export default function ScanningFlow() {
         </div>
       </div>
 
-      {/* Controls + thumbnails (only while scanning) */}
-      {hasStarted && (
-        <div className="w-full shrink-0 flex flex-col items-center bg-zinc-950/50 border-t border-zinc-900 pb-8">
-          <div className="p-6 w-full flex justify-center h-28 items-center">
-            {!camError && !scanDone && !showInstruction && (
-              <button
-                onClick={handleCapture}
-                className="w-20 h-20 rounded-full border-4 border-white flex items-center justify-center active:scale-90 transition-transform"
-              >
-                <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center shadow-lg">
-                  <Camera className="text-black" />
-                </div>
-              </button>
-            )}
-          </div>
-
-          <div className="flex gap-2 p-4 overflow-x-auto w-full max-w-md justify-center">
-            {VIEWS.map((v, i) => (
-              <div
-                key={v.label}
-                className={`w-14 h-16 sm:w-16 sm:h-20 rounded-md border-2 shrink-0 ${
-                  i === currentStep ? "border-blue-500 bg-blue-500/10" : "border-zinc-800 overflow-hidden"
-                }`}
-              >
-                {capturedImages[i] ? (
-                  <img src={capturedImages[i]} className="w-full h-full object-cover" alt={v.label} />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-[10px] text-zinc-700">
-                    {i + 1}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
